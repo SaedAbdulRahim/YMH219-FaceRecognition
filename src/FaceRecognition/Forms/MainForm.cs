@@ -77,10 +77,10 @@ public class MainForm : Form
             BackColor = Color.Transparent
         };
 
-        _btnStartCam = CreateStyledButton("Kamera Başlat", new DrawingSize(124, 34), Color.FromArgb(22, 163, 74));
+        _btnStartCam = CreateStyledButton("Kamera Başlat", new DrawingSize(132, 34), Color.FromArgb(22, 163, 74));
         _btnStartCam.Click += (_, _) => StartCamera();
 
-        _btnStopCam = CreateStyledButton("Kamera Durdur", new DrawingSize(124, 34), Color.FromArgb(220, 38, 38));
+        _btnStopCam = CreateStyledButton("Kamera Durdur", new DrawingSize(142, 34), Color.FromArgb(220, 38, 38));
         _btnStopCam.Enabled = false;
         _btnStopCam.Click += (_, _) => _camera.Stop();
 
@@ -659,6 +659,7 @@ public class MainForm : Form
         var btn = new Button
         {
             Text = text,
+            UseMnemonic = false,
             Size = size,
             Margin = new Padding(0, 1, 6, 1),
             FlatStyle = FlatStyle.Flat,

@@ -287,28 +287,26 @@ public class FaceRecognitionEngine : IDisposable
 
         Cv2.EqualizeHist(gray, gray);
 
-        // Eğer görüntü zaten kırpılmış küçük bir yüz örneğiyse doğrudan boyutlandır,
-        // tam portre ise içinden yüzü tespit et.
-        Rect[] detected = _faceCascade!.DetectMultiScale(gray, 1.1, 4, HaarDetectionTypes.ScaleImage, new CvSize(44, 44));
+        // Kırpılmış yüz örneklerini (kareye yakın ROI) doğrudan 128x128 boyutuna getir;
+        // geniş kadrajlı fotoğraflarda ise önce yüz bölgesini tespit et.
         var normalized = new Mat();
+        if (Math.Abs(gray.Width - gray.Height) <= 40 && gray.Width <= 450)
+        {
+            Cv2.Resize(gray, normalized, new CvSize(NormalizedFaceSize, NormalizedFaceSize));
+            return normalized;
+        }
 
+        Rect[] detected = _faceCascade!.DetectMultiScale(gray, 1.1, 4, HaarDetectionTypes.ScaleImage, new CvSize(44, 44));
         if (detected.Length > 0)
         {
             Rect best = detected.OrderByDescending(r => r.Width * r.Height).First();
             using var roi = new Mat(gray, best);
             Cv2.Resize(roi, normalized, new CvSize(NormalizedFaceSize, NormalizedFaceSize));
-        }
-        else if (gray.Width <= 260 && gray.Height <= 260)
-        {
-            Cv2.Resize(gray, normalized, new CvSize(NormalizedFaceSize, NormalizedFaceSize));
-        }
-        else
-        {
-            normalized.Dispose();
-            return null;
+            return normalized;
         }
 
-        return normalized;
+        normalized.Dispose();
+        return null;
     }
 
     private static void DrawAnnotation(Mat image, DetectedFaceResult face)
